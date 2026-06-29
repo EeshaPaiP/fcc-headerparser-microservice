@@ -19,10 +19,34 @@ app.get('/', function (req, res) {
   res.sendFile(__dirname + '/views/index.html');
 });
 
-// your first API endpoint...
+// Hello API endpoint...
 app.get('/api/hello', function (req, res) {
   res.json({ greeting: 'hello API' });
 });
+
+
+// ----- REQUEST HEADER PARSER MICROSERVICE -----
+
+app.get('/api/whoami', function (req, res) {
+  // 1. Get the IP address (checking headers first for proxies, falling back to connection)
+  const ipaddress = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+
+  // 2. Get the preferred language from the 'accept-language' header
+  const language = req.headers['accept-language'];
+
+  // 3. Get the software info from the 'user-agent' header
+  const software = req.headers['user-agent'];
+
+  // Return the parsed information as a structured JSON object
+  res.json({
+    ipaddress: ipaddress,
+    language: language,
+    software: software
+  });
+});
+
+// ----------------------------------------------
+
 
 // listen for requests :)
 var listener = app.listen(process.env.PORT || 3000, function () {
